@@ -236,7 +236,7 @@ const projects: Project[] = [
   },
   {
     id: "open-source",
-    label: "Open Source Contributions",
+    label: "Open Source",
     summary: [],
     stack: [],
     sections: [
