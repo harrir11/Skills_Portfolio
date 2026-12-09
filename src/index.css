@@ -20,20 +20,20 @@ body {
   padding: 48px 24px;
 }
 
-/* Left: scrolling tabs + sections (60%) */
+/* Right: scrolling tabs + sections (60%) */
 .scroll-column {
   flex: 0 0 60%;
   min-width: 0;
 }
 
-/* Right: stays in place while the left side scrolls (40%) */
+/* Left: stays in place while the right side scrolls (40%) */
 .static-column {
   flex: 0 0 40%;
   position: sticky;
   top: 0;
   align-self: flex-start;
   height: 100vh;
-  padding: 12px 0 0 48px;
+  padding: 12px 48px 0 0;
 }
 
 @media (max-width: 800px) {
@@ -49,7 +49,6 @@ body {
 
   /* Phones: static section pinned to the top 30% of the screen */
   .static-column {
-    order: -1;
     position: sticky;
     top: 0;
     z-index: 20;

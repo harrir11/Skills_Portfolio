@@ -619,6 +619,10 @@ export default function App() {
 
   return (
     <main className="page">
+      <aside className="static-column">
+        <h1>R.M. Harris</h1>
+      </aside>
+
       <div className="scroll-column">
         <nav className="tabs" ref={navRef} aria-label="Sections">
           <span
@@ -652,10 +656,6 @@ export default function App() {
           </section>
         ))}
       </div>
-
-      <aside className="static-column">
-        <h1>R.M. Harris</h1>
-      </aside>
     </main>
   );
 }
