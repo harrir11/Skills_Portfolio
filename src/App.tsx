@@ -515,6 +515,63 @@ function ProjectContent({ project }: { project: Project }) {
   );
 }
 
+const ROLES = [
+  "Fullstack Engineer",
+  "Product Owner",
+  "Claude Code Monkey",
+  "AI Ethicist",
+  "Artist",
+  "Writer",
+  "Caffeinated Yapper",
+];
+
+// Types each role, pauses, backspaces it, then moves to the next
+function Typewriter({ words }: { words: string[] }) {
+  const [index, setIndex] = useState(0);
+  const [text, setText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const word = words[index];
+    if (prefersReducedMotion()) {
+      // No typing for reduced motion: just swap whole words
+      setText(word);
+      const id = setTimeout(() => setIndex((index + 1) % words.length), 2500);
+      return () => clearTimeout(id);
+    }
+    let delay: number;
+    if (!deleting && text === word) {
+      delay = 1600; // pause on the full word
+    } else if (deleting && text === "") {
+      delay = 300; // short pause before the next word
+    } else {
+      delay = deleting ? 45 : 95;
+    }
+    const id = setTimeout(() => {
+      if (!deleting && text === word) {
+        setDeleting(true);
+      } else if (deleting && text === "") {
+        setDeleting(false);
+        setIndex((index + 1) % words.length);
+      } else {
+        setText(
+          deleting ? word.slice(0, text.length - 1) : word.slice(0, text.length + 1)
+        );
+      }
+    }, delay);
+    return () => clearTimeout(id);
+  }, [text, deleting, index, words]);
+
+  return (
+    <p className="typer" aria-label={words.join(", ")}>
+      <span aria-hidden="true">{text}</span>
+      <span className="typer-caret" aria-hidden="true">
+        _
+      </span>
+    </p>
+  );
+}
+
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -583,6 +640,8 @@ export default function App() {
     const nav = navRef.current;
     const ro = new ResizeObserver(measure);
     if (nav) ro.observe(nav);
+    // Tabs widen on hover, so re-measure when any tab changes size
+    Object.values(tabRefs.current).forEach((t) => t && ro.observe(t));
     document.fonts?.ready.then(measure);
     return () => ro.disconnect();
   }, [active]);
@@ -621,6 +680,7 @@ export default function App() {
     <main className="page">
       <aside className="static-column">
         <h1>R.M. Harris</h1>
+        <Typewriter words={ROLES} />
       </aside>
 
       <div className="scroll-column">

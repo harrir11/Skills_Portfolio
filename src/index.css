@@ -78,12 +78,14 @@ body {
     height: 30vh;
     padding: 0;
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
     background: var(--bg);
   }
 
   .static-column h1 {
-    margin: 0;
+    margin: 0 0 12px;
   }
 }
 
@@ -99,6 +101,34 @@ h1 {
   font-size: 4.55rem;
   line-height: 1;
   margin: 0 0 32px;
+}
+
+/* Typing / backspacing roles under the name */
+.typer {
+  font-family: "VT323", monospace;
+  font-size: 2rem;
+  line-height: 1.2;
+  min-height: 1.2em;
+  margin: -16px 0 0;
+}
+
+.typer-caret {
+  display: inline-block;
+  width: 0.5em;
+  margin-left: 2px;
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typer-caret {
+    animation: none;
+  }
 }
 
 .tabs {
@@ -124,6 +154,15 @@ h1 {
   padding: 10px 16px;
   font: inherit;
   cursor: pointer;
+  letter-spacing: 0;
+  transition:
+    color 0.4s ease,
+    letter-spacing 0.6s ease;
+}
+
+/* Tabs spread out slightly on hover, like links */
+.tab:hover {
+  letter-spacing: 0.04em;
 }
 
 .tab:hover {
@@ -323,5 +362,18 @@ a:hover {
   /* Tabs stick just below the static section; the rest scrolls in the remaining 70% */
   .tabs {
     top: calc(var(--top-gap) + 30vh);
+  }
+}
+
+@media (max-width: 800px) {
+  .typer {
+    margin: 0;
+    font-size: 1.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab {
+    transition: color 0.4s ease;
   }
 }
