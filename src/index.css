@@ -11,13 +11,31 @@ body {
   line-height: 1.5;
 }
 
+/* Top gap is half the old 78px and stays put while scrolling */
+:root {
+  --top-gap: 39px;
+  --side-gap: 80px;
+}
+
+/* Black strip covering the top gap so content scrolls underneath it */
+.page::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--top-gap);
+  background: #000;
+  z-index: 30;
+}
+
 .page {
   display: flex;
   align-items: flex-start;
   gap: 0;
   max-width: 1600px;
-  margin: 30px auto 0;
-  padding: 48px 24px;
+  margin: 0 auto;
+  padding: var(--top-gap) var(--side-gap) 48px;
 }
 
 /* Right: scrolling tabs + sections (60%) */
@@ -30,13 +48,17 @@ body {
 .static-column {
   flex: 0 0 40%;
   position: sticky;
-  top: 0;
+  top: var(--top-gap);
   align-self: flex-start;
-  height: 100vh;
+  height: calc(100vh - var(--top-gap));
   padding: 12px 48px 0 0;
 }
 
 @media (max-width: 800px) {
+  :root {
+    --side-gap: 24px;
+  }
+
   .page {
     flex-direction: column;
   }
@@ -50,7 +72,7 @@ body {
   /* Phones: static section pinned to the top 30% of the screen */
   .static-column {
     position: sticky;
-    top: 0;
+    top: var(--top-gap);
     z-index: 20;
     height: 30vh;
     padding: 0;
@@ -84,7 +106,7 @@ h1 {
   gap: 8px;
   border-bottom: 1px solid #fff;
   position: sticky;
-  top: 0;
+  top: var(--top-gap);
   z-index: 10;
   padding-top: 12px;
   background: #000;
@@ -277,6 +299,6 @@ a:hover {
 @media (max-width: 800px) {
   /* Tabs stick just below the static section; the rest scrolls in the remaining 70% */
   .tabs {
-    top: 30vh;
+    top: calc(var(--top-gap) + 30vh);
   }
 }
