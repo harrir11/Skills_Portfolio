@@ -681,6 +681,13 @@ export default function App() {
       <aside className="static-column">
         <h1>R.M. Harris</h1>
         <Typewriter words={ROLES} />
+        <img
+          className="static-art"
+          src="/coffee.gif"
+          alt="Pixel-art cup of coffee"
+          width={480}
+          height={480}
+        />
       </aside>
 
       <div className="scroll-column">

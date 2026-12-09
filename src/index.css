@@ -377,3 +377,20 @@ a:hover {
     transition: color 0.4s ease;
   }
 }
+
+/* Pixel-art coffee under the name and role */
+.static-art {
+  display: block;
+  width: 240px;
+  max-width: 100%;
+  height: auto;
+  margin-top: 16px;
+  image-rendering: pixelated;
+}
+
+/* No room in the 30% header on phones */
+@media (max-width: 800px) {
+  .static-art {
+    display: none;
+  }
+}
