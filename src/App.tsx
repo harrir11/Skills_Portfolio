@@ -596,7 +596,10 @@ export default function App() {
   const goTo = (id: string, smooth = true) => {
     const el = document.getElementById(id);
     if (!el) return;
-    const navHeight = navRef.current?.offsetHeight ?? 0;
+    const nav = navRef.current;
+    // Offset by the sticky tabs, plus the pinned static section on phones
+    const navStickyTop = nav ? parseFloat(getComputedStyle(nav).top) || 0 : 0;
+    const navHeight = (nav?.offsetHeight ?? 0) + navStickyTop;
     const top = el.getBoundingClientRect().top + window.scrollY - navHeight;
     lockUntil.current = Date.now() + 1200;
     setActive(id);
@@ -616,39 +619,43 @@ export default function App() {
 
   return (
     <main className="page">
-      <h1>R.M. Harris</h1>
-
-      <nav className="tabs" ref={navRef} aria-label="Sections">
-        <span
-          className={animate ? "tab-indicator animate" : "tab-indicator"}
-          aria-hidden="true"
-          style={{
-            transform: `translate(${indicator.x}px, ${indicator.y}px)`,
-            width: indicator.w,
-            height: indicator.h,
-          }}
-        />
-        {projects.map((p) => (
-          <button
-            key={p.id}
-            ref={(el) => {
-              tabRefs.current[p.id] = el;
+      <div className="scroll-column">
+        <nav className="tabs" ref={navRef} aria-label="Sections">
+          <span
+            className={animate ? "tab-indicator animate" : "tab-indicator"}
+            aria-hidden="true"
+            style={{
+              transform: `translate(${indicator.x}px, ${indicator.y}px)`,
+              width: indicator.w,
+              height: indicator.h,
             }}
-            id={`tab-${p.id}`}
-            aria-current={p.id === active ? "true" : undefined}
-            className={p.id === active ? "tab active" : "tab"}
-            onClick={() => goTo(p.id)}
-          >
-            {p.label}
-          </button>
-        ))}
-      </nav>
+          />
+          {projects.map((p) => (
+            <button
+              key={p.id}
+              ref={(el) => {
+                tabRefs.current[p.id] = el;
+              }}
+              id={`tab-${p.id}`}
+              aria-current={p.id === active ? "true" : undefined}
+              className={p.id === active ? "tab active" : "tab"}
+              onClick={() => goTo(p.id)}
+            >
+              {p.label}
+            </button>
+          ))}
+        </nav>
 
-      {projects.map((project) => (
-        <section key={project.id} id={project.id} className="panel">
-          <ProjectContent project={project} />
-        </section>
-      ))}
+        {projects.map((project) => (
+          <section key={project.id} id={project.id} className="panel">
+            <ProjectContent project={project} />
+          </section>
+        ))}
+      </div>
+
+      <aside className="static-column">
+        <h1>R.M. Harris</h1>
+      </aside>
     </main>
   );
 }
