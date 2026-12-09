@@ -293,6 +293,7 @@ const projects: Project[] = [
       "This website was made using Claude. The pixel art and design choices were human-made.",
     stack: [],
     content: (
+      <>
       <p>
         Fonts were sourced from Google Fonts:{" "}
         <a href="https://fonts.google.com/specimen/VT323" target="_blank" rel="noreferrer">
@@ -304,6 +305,18 @@ const projects: Project[] = [
         </a>{" "}
         for the body text.
       </p>
+      <p>
+        The pixel-art coffee cup GIF is from{" "}
+        <a
+          href="https://giphy.com/gifs/pixelart-pixel-art-8bit-utfeiHQ7CcpyRtXla6"
+          target="_blank"
+          rel="noreferrer"
+        >
+          GIPHY
+        </a>
+        .
+      </p>
+      </>
     ),
   },
 ];
