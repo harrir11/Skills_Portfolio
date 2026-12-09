@@ -610,24 +610,6 @@ export default function App() {
     });
   };
 
-  // Halo of light that follows the mouse
-  const haloRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const halo = haloRef.current;
-    if (!halo) return;
-    const onMove = (e: MouseEvent) => {
-      halo.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-      halo.classList.add("visible");
-    };
-    const onLeave = () => halo.classList.remove("visible");
-    window.addEventListener("mousemove", onMove, { passive: true });
-    document.documentElement.addEventListener("mouseleave", onLeave);
-    return () => {
-      window.removeEventListener("mousemove", onMove);
-      document.documentElement.removeEventListener("mouseleave", onLeave);
-    };
-  }, []);
-
   // Support links like /#voxxy
   useEffect(() => {
     const id = window.location.hash.slice(1);
@@ -637,7 +619,6 @@ export default function App() {
 
   return (
     <main className="page">
-      <div className="cursor-halo" ref={haloRef} aria-hidden="true" />
       <aside className="static-column">
         <h1>R.M. Harris</h1>
       </aside>
