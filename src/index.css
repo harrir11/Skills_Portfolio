@@ -13,7 +13,7 @@ body {
 
 /* Top gap stays put while scrolling */
 :root {
-  --bg: #212222;
+  --bg: #372C2E;
   --top-gap: 78px;
   --side-gap: 80px;
 }
