@@ -13,8 +13,8 @@ body {
 
 /* Top gap stays put while scrolling */
 :root {
-  --bg: #372C2E;
-  --top-gap: 78px;
+  --bg: #000;
+  --top-gap: 120px;
   --side-gap: 80px;
 }
 
@@ -167,6 +167,39 @@ h1 {
 .panel {
   max-width: 950px;
   padding: 50px 20px;
+  transition: background-color 0.25s ease;
+}
+
+/* Hovered section lightens to a dark grey */
+.panel:hover {
+  background-color: #1a1a1a;
+}
+
+/* Soft halo of light that follows the mouse */
+.cursor-halo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 360px;
+  height: 360px;
+  margin: -180px 0 0 -180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 35%, transparent 70%);
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.cursor-halo.visible {
+  opacity: 1;
+}
+
+/* No halo on touch screens */
+@media (hover: none) {
+  .cursor-halo {
+    display: none;
+  }
 }
 
 
