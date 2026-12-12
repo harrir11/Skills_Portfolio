@@ -561,7 +561,7 @@ function ProjectContent({ project }: { project: Project }) {
 const ROLES = [
   "Fullstack Engineer",
   "Product Owner",
-  "Claude Code Monkey",
+  "Code Monkey",
   "AI Ethicist",
   "Artist",
   "Writer",
