@@ -849,7 +849,7 @@ export default function App() {
     const set = () =>
       document.documentElement.style.setProperty(
         "--header-h",
-        `${aside.offsetHeight}px`
+        `${aside.getBoundingClientRect().height}px`
       );
     set();
     const ro = new ResizeObserver(set);

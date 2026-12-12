@@ -443,9 +443,25 @@ a:hover {
 }
 
 @media (max-width: 800px) {
-  /* Tabs stick right under the name header (height measured in App.tsx) */
+  /* Tabs stick right under the name header (height measured in App.tsx).
+     Tucked up 1px under it so rounding never leaves a sliver open, with a
+     little breathing room above the tabs so the two read as one bar. */
   .tabs {
-    top: var(--header-h, 120px);
+    top: calc(var(--header-h, 120px) - 1px);
+    padding-top: 18px;
+  }
+
+  /* Solid fill reaching up behind the header, so no body text can peek
+     through between the name bar and the tabs while scrolling */
+  .tabs::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 12px;
+    background: var(--bg);
+    pointer-events: none;
   }
 }
 
