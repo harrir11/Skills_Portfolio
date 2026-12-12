@@ -827,10 +827,17 @@ export default function App() {
         <div className="static-frame">
           <h1>R.M. Harris</h1>
           <Typewriter words={ROLES} />
-          <Controls />
           <div className="static-art-wrap">
+            {/* Cream-tinted original for dark mode, muted version for light mode */}
             <img
-              className="static-art"
+              className="static-art coffee-dark"
+              src="/coffee-cream.gif"
+              alt="Pixel-art cup of coffee"
+              width={480}
+              height={480}
+            />
+            <img
+              className="static-art coffee-light"
               src="/coffee-muted.gif"
               alt="Pixel-art cup of coffee"
               width={480}
@@ -870,6 +877,7 @@ export default function App() {
               </a>
             </li>
           </ul>
+          <Controls />
         </div>
       </aside>
 
