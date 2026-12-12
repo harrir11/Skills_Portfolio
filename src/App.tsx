@@ -305,7 +305,6 @@ const projects: Project[] = [
         </a>{" "}
         for the body text.
       </p>
-      {/* Restore with the coffee GIF
       <p>
         The pixel-art coffee cup GIF is from{" "}
         <a
@@ -317,7 +316,9 @@ const projects: Project[] = [
         </a>
         .
       </p>
-      */}
+      <p>
+        Music: &ldquo;Pretty Please&rdquo; by Rebecca Mardal and Mizlo.
+      </p>
       </>
     ),
   },
@@ -589,39 +590,130 @@ function Typewriter({ words }: { words: string[] }) {
 
 type Theme = "dark" | "light";
 
-// Dark by default; remembers the visitor's choice when the browser allows it
-function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>(() => {
-    try {
-      return localStorage.getItem("theme") === "light" ? "light" : "dark";
-    } catch {
-      return "dark";
-    }
-  });
+const systemTheme = (): Theme =>
+  window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem("theme", theme);
-    } catch {
-      // Storage unavailable: the choice just won't be remembered
-    }
-  }, [theme]);
-
-  const light = theme === "light";
+// Pixel-style on/off switch used by the left-side controls
+function Switch({
+  on,
+  onToggle,
+  label,
+  ariaLabel,
+  className,
+}: {
+  className?: string;
+  on: boolean;
+  onToggle: () => void;
+  label: string;
+  ariaLabel?: string;
+}) {
   return (
     <button
       type="button"
       role="switch"
-      aria-checked={light}
-      className="theme-toggle"
-      onClick={() => setTheme(light ? "dark" : "light")}
+      aria-checked={on}
+      aria-label={ariaLabel}
+      className={className ? `switch ${className}` : "switch"}
+      onClick={onToggle}
     >
-      <span className="theme-track" aria-hidden="true">
-        <span className="theme-knob" />
+      <span className="switch-track" aria-hidden="true">
+        <span className="switch-knob" />
       </span>
-      Light mode
+      {label}
     </button>
+  );
+}
+
+const MUSIC_SRC = "/pretty-please-lofi.mp3";
+
+function Controls() {
+  // Theme follows the device setting until the visitor flips the switch
+  const [theme, setTheme] = useState<Theme>(systemTheme);
+  const [manual, setManual] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [volume, setVolume] = useState(0.5);
+  const [textScale, setTextScale] = useState(1);
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    if (manual) return;
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    const onChange = () => setTheme(mq.matches ? "light" : "dark");
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [manual]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume;
+  }, [volume]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty("--text-scale", String(textScale));
+  }, [textScale]);
+
+  const toggleMusic = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (playing) {
+      audio.pause();
+      setPlaying(false);
+    } else {
+      audio.volume = volume;
+      audio
+        .play()
+        .then(() => setPlaying(true))
+        .catch(() => setPlaying(false));
+    }
+  };
+
+  return (
+    <div className="controls" role="group" aria-labelledby="control-panel-title">
+      <h2 id="control-panel-title" className="controls-title">
+        Control Panel
+      </h2>
+      <Switch
+        on={theme === "dark"}
+        onToggle={() => {
+          setManual(true);
+          setTheme(theme === "dark" ? "light" : "dark");
+        }}
+        label="Light/Dark Mode"
+        ariaLabel="Dark mode"
+      />
+      <Switch
+        className="desktop-only"
+        on={playing}
+        onToggle={toggleMusic}
+        label="Lofi Music"
+      />
+      <audio ref={audioRef} src={MUSIC_SRC} loop preload="none" />
+      <label className="slider desktop-only">
+        <span>Volume</span>
+        <input
+          type="range"
+          min={0}
+          max={1}
+          step={0.05}
+          value={volume}
+          onChange={(e) => setVolume(Number(e.target.value))}
+        />
+      </label>
+      <label className="slider desktop-only">
+        <span>Text Size</span>
+        <input
+          type="range"
+          min={0.85}
+          max={1.4}
+          step={0.05}
+          value={textScale}
+          onChange={(e) => setTextScale(Number(e.target.value))}
+        />
+      </label>
+    </div>
   );
 }
 
@@ -735,16 +827,16 @@ export default function App() {
         <div className="static-frame">
           <h1>R.M. Harris</h1>
           <Typewriter words={ROLES} />
-          <ThemeToggle />
-          {/* Coffee GIF hidden for now
-          <img
-            className="static-art"
-            src="/coffee.gif"
-            alt="Pixel-art cup of coffee"
-            width={480}
-            height={480}
-          />
-          */}
+          <Controls />
+          <div className="static-art-wrap">
+            <img
+              className="static-art"
+              src="/coffee-muted.gif"
+              alt="Pixel-art cup of coffee"
+              width={480}
+              height={480}
+            />
+          </div>
           <ul className="social">
             <li>
               <a href="https://github.com/harrir11" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
