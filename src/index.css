@@ -51,8 +51,69 @@ body {
   position: sticky;
   top: var(--top-gap);
   align-self: flex-start;
-  /* Only as tall as its content, so it never gets pushed up at the bottom of the page */
-  padding: 12px 48px 0 0;
+  /* Fills the screen below the top gap, so the social links sit at the bottom */
+  height: calc(100vh - var(--top-gap) - 48px);
+  padding: 0 48px 0 0;
+}
+
+/* White corner brackets around the left side; top lines up with the tab tops */
+.static-frame {
+  --corner: 24px;
+  margin-top: 12px;
+  height: calc(100% - 12px);
+  display: flex;
+  flex-direction: column;
+  padding: 32px 28px 28px;
+  background:
+    linear-gradient(#fff, #fff) top left / var(--corner) 1px,
+    linear-gradient(#fff, #fff) top left / 1px var(--corner),
+    linear-gradient(#fff, #fff) top right / var(--corner) 1px,
+    linear-gradient(#fff, #fff) top right / 1px var(--corner),
+    linear-gradient(#fff, #fff) bottom left / var(--corner) 1px,
+    linear-gradient(#fff, #fff) bottom left / 1px var(--corner),
+    linear-gradient(#fff, #fff) bottom right / var(--corner) 1px,
+    linear-gradient(#fff, #fff) bottom right / 1px var(--corner);
+  background-repeat: no-repeat;
+}
+
+/* GitHub, LinkedIn and email icons pinned to the bottom of the left side */
+.social {
+  list-style: none;
+  margin: auto 0 0;
+  padding: 0;
+  display: flex;
+  gap: 20px;
+}
+
+.social a {
+  display: inline-flex;
+  padding: 4px;
+  transition:
+    color 0.4s ease,
+    transform 0.3s ease,
+    filter 0.4s ease;
+}
+
+/* Icons grow a little, turn green and glow on hover */
+.social a:hover,
+.social a:focus-visible {
+  color: #5d9c6e;
+  transform: scale(1.2);
+  filter: drop-shadow(0 0 6px rgba(93, 156, 110, 0.9));
+}
+
+.social svg {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social a {
+    transition: color 0.4s ease, filter 0.4s ease;
+  }
+  .social a:hover,
+  .social a:focus-visible {
+    transform: none;
+  }
 }
 
 @media (max-width: 800px) {
@@ -77,12 +138,16 @@ body {
     z-index: 20;
     height: 30vh;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
     background: var(--bg);
   }
+
+  .static-frame {
+    margin-top: 0;
+    height: 100%;
+    padding: 16px 18px;
+    --corner: 16px;
+  }
+
 
   .static-column h1 {
     margin: 0 0 12px;
@@ -101,6 +166,10 @@ h1 {
   font-size: 4.55rem;
   line-height: 1;
   margin: 0 0 32px;
+}
+
+.static-frame h1 {
+  margin-top: 0;
 }
 
 /* Typing / backspacing roles under the name */
@@ -151,8 +220,10 @@ h1 {
   color: #fff;
   border: 1px solid transparent;
   border-bottom: none;
-  padding: 10px 16px;
-  font: inherit;
+  padding: 6px 16px;
+  font-family: "VT323", monospace;
+  font-size: 1.4rem;
+  line-height: 1.2;
   cursor: pointer;
   letter-spacing: 0;
   transition:
