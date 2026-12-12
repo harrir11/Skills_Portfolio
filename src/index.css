@@ -510,7 +510,7 @@ a:hover {
   align-items: flex-start;
   gap: 12px;
   margin-top: 20px;
-  padding: 14px 18px 18px;
+  padding: 17px 21px 21px; /* keeps the same room inside the shading */
   background:
     linear-gradient(var(--fg), var(--fg)) top left / var(--corner) 1px,
     linear-gradient(var(--fg), var(--fg)) top left / 1px var(--corner),
@@ -533,7 +533,7 @@ a:hover {
 .controls::before {
   content: "";
   position: absolute;
-  inset: 5px;
+  inset: 8px;
   z-index: -1;
   background: var(--hover-bg);
   transition: background-color 0.4s ease;
