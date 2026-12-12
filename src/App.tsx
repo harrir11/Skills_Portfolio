@@ -1,10 +1,12 @@
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 //import portrait from "./pixil-frame-0.png";
 
 type Link = {
@@ -620,15 +622,31 @@ type Theme = "dark" | "light";
 const systemTheme = (): Theme =>
   window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
 
+// Swap the whole page's colours in one go. Where the browser supports it, the old
+// and new page crossfade as a single picture, so no part changes before another.
+function switchTheme(update: () => void) {
+  const root = document.documentElement;
+  const run = () => {
+    // Stop per-element colour transitions so nothing lags behind the rest
+    root.classList.add("theme-switching");
+    flushSync(update);
+    void root.offsetHeight;
+    requestAnimationFrame(() => root.classList.remove("theme-switching"));
+  };
+  if (!document.startViewTransition || prefersReducedMotion()) {
+    run();
+    return;
+  }
+  document.startViewTransition(run);
+}
+
 // Pixel-style on/off switch used by the left-side controls
 function Switch({
   on,
   onToggle,
   label,
   ariaLabel,
-  className,
 }: {
-  className?: string;
   on: boolean;
   onToggle: () => void;
   label: string;
@@ -640,7 +658,7 @@ function Switch({
       role="switch"
       aria-checked={on}
       aria-label={ariaLabel}
-      className={className ? `switch ${className}` : "switch"}
+      className="switch"
       onClick={onToggle}
     >
       <span className="switch-track" aria-hidden="true">
@@ -653,24 +671,56 @@ function Switch({
 
 const MUSIC_SRC = "/pretty-please-lofi.mp3";
 
-function Controls() {
+function Controls({
+  mobile,
+  open,
+  onClose,
+}: {
+  mobile: boolean;
+  open: boolean;
+  onClose: () => void;
+}) {
   // Theme follows the device setting until the visitor flips the switch
-  const [theme, setTheme] = useState<Theme>(systemTheme);
+  const [theme, setTheme] = useState<Theme>(() => {
+    const initial = systemTheme();
+    document.documentElement.dataset.theme = initial;
+    return initial;
+  });
   const [manual, setManual] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(0.5);
   const [textScale, setTextScale] = useState(1);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const isPopup = mobile && open;
+
+  // Phones: Escape closes the pop-up, focus starts on its close button,
+  // and the page behind it doesn't scroll
+  useEffect(() => {
+    if (!isPopup) return;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [isPopup, onClose]);
 
   useEffect(() => {
     if (manual) return;
     const mq = window.matchMedia("(prefers-color-scheme: light)");
-    const onChange = () => setTheme(mq.matches ? "light" : "dark");
+    const onChange = () =>
+      switchTheme(() => setTheme(mq.matches ? "light" : "dark"));
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, [manual]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
@@ -698,27 +748,50 @@ function Controls() {
   };
 
   return (
-    <div className="controls" role="group" aria-labelledby="control-panel-title">
+    <div
+      className={isPopup ? "control-dialog open" : "control-dialog"}
+      onClick={(e) => {
+        // Tapping the dimmed area outside the panel closes it
+        if (isPopup && e.target === e.currentTarget) onClose();
+      }}
+    >
+    <div
+      id="control-panel"
+      className="controls"
+      role={isPopup ? "dialog" : "group"}
+      aria-modal={isPopup || undefined}
+      aria-labelledby="control-panel-title"
+    >
       <h2 id="control-panel-title" className="controls-title">
         Control Panel
       </h2>
+      {mobile && (
+        <button
+          ref={closeRef}
+          type="button"
+          className="panel-close"
+          aria-label="Close Control Panel"
+          onClick={onClose}
+        >
+          ×
+        </button>
+      )}
       <Switch
         on={theme === "dark"}
         onToggle={() => {
           setManual(true);
-          setTheme(theme === "dark" ? "light" : "dark");
+          switchTheme(() => setTheme(theme === "dark" ? "light" : "dark"));
         }}
         label="Light/Dark Mode"
         ariaLabel="Dark mode"
       />
       <Switch
-        className="desktop-only"
         on={playing}
         onToggle={toggleMusic}
         label="Lofi Music"
       />
       <audio ref={audioRef} src={MUSIC_SRC} loop preload="none" />
-      <label className="slider desktop-only">
+      <label className="slider">
         <span>Volume</span>
         <input
           type="range"
@@ -729,7 +802,7 @@ function Controls() {
           onChange={(e) => setVolume(Number(e.target.value))}
         />
       </label>
-      <label className="slider desktop-only">
+      <label className="slider">
         <span>Text Size</span>
         <input
           type="range"
@@ -741,6 +814,7 @@ function Controls() {
         />
       </label>
     </div>
+    </div>
   );
 }
 
@@ -751,6 +825,42 @@ export default function App() {
   const [active, setActive] = useState<string>(projects[0].id);
   const [indicator, setIndicator] = useState({ x: 0, y: 0, w: 0, h: 0 });
   const [animate, setAnimate] = useState(false);
+  const [mobile, setMobile] = useState(
+    () => window.matchMedia("(max-width: 800px)").matches
+  );
+  const [panelOpen, setPanelOpen] = useState(false);
+  const panelButtonRef = useRef<HTMLButtonElement>(null);
+  const asideRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 800px)");
+    const onChange = () => {
+      setMobile(mq.matches);
+      if (!mq.matches) setPanelOpen(false);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  // Phones: the tabs stick right under the name header, whatever its height
+  useLayoutEffect(() => {
+    const aside = asideRef.current;
+    if (!aside) return;
+    const set = () =>
+      document.documentElement.style.setProperty(
+        "--header-h",
+        `${aside.offsetHeight}px`
+      );
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(aside);
+    return () => ro.disconnect();
+  }, []);
+
+  const closePanel = useCallback(() => {
+    setPanelOpen(false);
+    panelButtonRef.current?.focus();
+  }, []);
   const navRef = useRef<HTMLElement>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   // While a clicked scroll is in progress, don't let scroll-spy override the clicked tab
@@ -850,9 +960,28 @@ export default function App() {
 
   return (
     <main className="page">
-      <aside className="static-column">
+      <aside className="static-column" ref={asideRef}>
         <div className="static-frame">
-          <h1>R.M. Harris</h1>
+          <div className="name-row">
+            <h1>R.M. Harris</h1>
+            {mobile && (
+              <button
+                ref={panelButtonRef}
+                type="button"
+                className="panel-button"
+                aria-label="Control Panel"
+                title="Control Panel"
+                aria-haspopup="dialog"
+                aria-expanded={panelOpen}
+                aria-controls="control-panel"
+                onClick={() => setPanelOpen(true)}
+              >
+                <svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true">
+                  <path fillRule="evenodd" d="M11.5 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M9.05 3a2.5 2.5 0 0 1 4.9 0H16v1h-2.05a2.5 2.5 0 0 1-4.9 0H0V3zM4.5 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M2.05 8a2.5 2.5 0 0 1 4.9 0H16v1H6.95a2.5 2.5 0 0 1-4.9 0H0V8zm9.45 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m-2.45 1a2.5 2.5 0 0 1 4.9 0H16v1h-2.05a2.5 2.5 0 0 1-4.9 0H0v-1z" />
+                </svg>
+              </button>
+            )}
+          </div>
           <Typewriter words={ROLES} />
           <div className="static-art-wrap">
             {/* Cream-tinted original for dark mode, muted version for light mode */}
@@ -871,7 +1000,7 @@ export default function App() {
               height={480}
             />
           </div>
-          <Controls />
+          <Controls mobile={mobile} open={panelOpen} onClose={closePanel} />
         </div>
       </aside>
 

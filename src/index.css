@@ -7,9 +7,6 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  transition:
-    background-color 0.4s ease,
-    color 0.4s ease;
   font-family: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   line-height: 1.5;
 }
@@ -132,6 +129,7 @@ body {
 @media (max-width: 800px) {
   :root {
     --side-gap: 24px;
+    --top-gap: 0px; /* no top margin on phones */
   }
 
   .page {
@@ -144,20 +142,20 @@ body {
     width: 100%;
   }
 
-  /* Phones: static section pinned to the top 30% of the screen */
+  /* Phones: just the name and roles, pinned to the top */
   .static-column {
     position: sticky;
-    top: var(--top-gap);
+    top: 0;
     z-index: 20;
-    height: 30vh;
-    padding: 0;
+    height: auto;
+    padding: 12px 0 0;
     background: var(--bg);
   }
 
   .static-frame {
     margin-top: 0;
-    height: 100%;
-    padding: 16px 18px;
+    height: auto;
+    padding: 14px 16px;
     --corner: 16px;
   }
 
@@ -445,9 +443,9 @@ a:hover {
 }
 
 @media (max-width: 800px) {
-  /* Tabs stick just below the static section; the rest scrolls in the remaining 70% */
+  /* Tabs stick right under the name header (height measured in App.tsx) */
   .tabs {
-    top: calc(var(--top-gap) + 30vh);
+    top: var(--header-h, 120px);
   }
 }
 
@@ -494,7 +492,7 @@ a:hover {
   display: block;
 }
 
-/* No room in the 30% header on phones */
+/* No coffee on phones */
 @media (max-width: 800px) {
   .static-art-wrap {
     display: none;
@@ -657,18 +655,102 @@ a:hover {
   }
 }
 
-/* Phones: only the theme switch fits in the pinned header */
-@media (max-width: 800px) {
-  .controls {
-    margin-top: 10px;
-    padding: 0;
-    font-size: 1.2rem;
-    background: none;
-  }
+/* Name and the phone-only Control Panel button share a row */
+.name-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
 
-  .controls::before,
-  .controls-title,
-  .controls .desktop-only {
+.panel-button,
+.panel-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--fg);
+  color: var(--fg);
+  cursor: pointer;
+  transition: color 0.4s ease, border-color 0.4s ease;
+}
+
+.panel-button:hover,
+.panel-close:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.panel-button:focus-visible,
+.panel-close:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+/* On desktop the wrapper is invisible and the panel sits in the left column */
+.control-dialog {
+  display: contents;
+}
+
+/* Phones: the Control Panel is a pop-up opened from the header button */
+@media (max-width: 800px) {
+  .control-dialog {
     display: none;
   }
+
+  .control-dialog.open {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    /* Fade the page with the theme's own background so the panel's corners stay visible */
+    background: rgba(0, 0, 0, 0.6);
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+  }
+
+  .control-dialog .controls {
+    width: min(340px, 100%);
+    margin: 0;
+    align-self: center; /* fit the controls, not the whole screen height */
+  }
+
+  .controls-title {
+    padding: 0 40px; /* keeps the centered title clear of the close button */
+  }
+
+  .panel-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    font-family: "VT323", monospace;
+    font-size: 1.6rem;
+    line-height: 1;
+  }
+
+  .static-frame h1 {
+    margin: 0 0 8px;
+  }
+}
+
+/* Light/dark switch: the whole page crossfades at once (see switchTheme in App.tsx) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.4s;
+  animation-timing-function: ease;
+}
+
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }
