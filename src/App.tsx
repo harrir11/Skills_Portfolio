@@ -587,6 +587,44 @@ function Typewriter({ words }: { words: string[] }) {
   );
 }
 
+type Theme = "dark" | "light";
+
+// Dark by default; remembers the visitor's choice when the browser allows it
+function ThemeToggle() {
+  const [theme, setTheme] = useState<Theme>(() => {
+    try {
+      return localStorage.getItem("theme") === "light" ? "light" : "dark";
+    } catch {
+      return "dark";
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      // Storage unavailable: the choice just won't be remembered
+    }
+  }, [theme]);
+
+  const light = theme === "light";
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={light}
+      className="theme-toggle"
+      onClick={() => setTheme(light ? "dark" : "light")}
+    >
+      <span className="theme-track" aria-hidden="true">
+        <span className="theme-knob" />
+      </span>
+      Light mode
+    </button>
+  );
+}
+
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -697,6 +735,7 @@ export default function App() {
         <div className="static-frame">
           <h1>R.M. Harris</h1>
           <Typewriter words={ROLES} />
+          <ThemeToggle />
           {/* Coffee GIF hidden for now
           <img
             className="static-art"
