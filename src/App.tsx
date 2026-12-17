@@ -21,6 +21,8 @@ type Point = string | { label: string; text: string; href?: string };
 type Section = {
   title: string;
   href?: string;
+  // Extra links shown after the title, separated by " | "
+  titleLinks?: { text: string; href: string }[];
   meta?: string;
   summary?: string;
   pointsHeading?: string;
@@ -36,7 +38,7 @@ type Group = {
 type Project = {
   id: string;
   label: string;
-  summary: string | string[];
+  summary: ReactNode | ReactNode[];
   stack: string[];
   links?: Link[];
   image?: { src: string; alt: string };
@@ -49,9 +51,24 @@ const projects: Project[] = [
   {
     id: "welcome",
     label: "Welcome!",
-    summary:
-      "Hi! I’m R.M. I’m a coder and an artist. This is my playground for learning the most in-demand skills, as well as having fun. Let’s work together :)",
+    summary: (
+      <>
+        Hi! I’m R.M. Harris. I’m a coder and an artist. I spent three years working as
+        a software engineer in a Fortune 500 company, and currently I work as a
+        founding product engineer on the Art-Tech startup{" "}
+        <a href="https://www.voxxypresents.com/about" target="_blank" rel="noreferrer">
+          Voxxy
+        </a>
+        . Most recently, I sent up user payment on{" "}
+        <a href="https://voxxyart.com/" target="_blank" rel="noreferrer">
+          Art Wall
+        </a>, our initiative to
+        allow artist to sell in third spaces. This is my playground for learning
+        the most in-demand skills, as well as having fun. Let’s work together :)
+      </>
+    ),
     stack: [],
+    
     //image: { src: portrait, alt: "Pixel art portrait of Rebecca" },
     content: <SocialLinks />,
   },
@@ -149,7 +166,7 @@ const projects: Project[] = [
         sections: [
           {
             title: "UX Product Owner \u00b7 Voxxy",
-            href: "https://www.voxxypresents.com/artists",
+            href: "https://www.voxxypresents.com",
             meta: "New York Metropolitan Area \u00b7 Jul 2026 \u2013 Present",
             points: [
               "Interview independent artists and stakeholders to gather requirements and shape product decisions.",
@@ -219,8 +236,11 @@ const projects: Project[] = [
     sections: [
       {
         title: "Library of Alexandria",
-        href: "https://github.com/harrir11/Library_of_Alexandria",
-        summary: "RAG interactive game based on Gemini Notebook. You're starting your first day as an intern at the Library of Alexandra. Unfortunately, it's currently burning. Your boss won't let you leave until you finish some write ups for him. You must explore the library to collect the right sources for your LLM to generate a thoughtful, balanced take. Your boss will review it with his LLM (he's too tired to read). Collect enough sources, escape with your life!",
+        titleLinks: [
+          { text: "Github", href: "https://github.com/harrir11/Library_of_Alexandria" },
+          { text: "Play", href: "https://library-of-alexandria-swart.vercel.app/" },
+        ],
+        summary: "LLM interactive game based on Gemini Notebook. You're starting your first day as an intern at the Library of Alexandra. Unfortunately, it's currently burning. Your boss won't let you leave until you fact check some scrolls for him. You must collect the right sources for your LLM to generate a thoughtful, balanced take. Your boss will generate his essay it with his LLM (he's too tired to write). Collect enough sources, escape with your life!",
         stack: ["LLM", "RAG"],
       }
     ],
@@ -340,6 +360,19 @@ function SocialLinks() {
       </li>
       <li>
         <a
+          href="https://www.voxxypresents.com/"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Voxxy"
+          title="Voxxy"
+        >
+          <svg viewBox="0 0 16 16" width="26" height="26" fill="currentColor" aria-hidden="true">
+            <path d="M0.5 2L6.4 1.8L9.6 9.3L6 14.5ZM7.6 1.7L15.5 1.5L10.2 7.7Z" />
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a
           href="mailto:rebecca.mare.harris@gmail.com"
           aria-label="Email rebecca.mare.harris@gmail.com"
           title="rebecca.mare.harris@gmail.com"
@@ -373,6 +406,14 @@ function SectionBlock({
         ) : (
           section.title
         )}
+        {section.titleLinks?.map((l) => (
+          <span key={l.href}>
+            {" | "}
+            <a href={l.href} target="_blank" rel="noreferrer">
+              {l.text}
+            </a>
+          </span>
+        ))}
       </Heading>
       {section.meta && <p className="meta">{section.meta}</p>}
       {section.summary && <p>{section.summary}</p>}
@@ -521,8 +562,8 @@ function ProjectContent({ project }: { project: Project }) {
         {(Array.isArray(project.summary)
           ? project.summary
           : [project.summary]
-        ).map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
+        ).map((paragraph, i) => (
+          <p key={i}>{paragraph}</p>
         ))}
         {project.content}
         {project.links && (
