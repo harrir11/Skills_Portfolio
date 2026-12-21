@@ -99,7 +99,7 @@ body {
 
 .social a {
   display: inline-flex;
-  padding: 4px;
+  padding: 5px;
   transition:
     color 0.4s ease,
     transform 0.3s ease;
@@ -478,23 +478,235 @@ a:hover {
   }
 }
 
-/* Pixel-art coffee fills the space between the controls and the icons */
-.static-art-wrap {
+/* Social icons sit just above the Control Panel, centered in the column */
+.static-social {
+  flex: none;
+  padding-top: 8px;
+}
+
+.static-social .social {
+  width: 100%;
+  margin: 0;
+  justify-content: center;
+}
+
+/* Coffee fills the space between the roles and the icons */
+.side-coffee {
   flex: 1 1 0;
   min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px 0;
+  padding-top: 16px;
+}
+
+.side-coffee .static-art {
+  width: 240px; /* half the GIF's 480px, so the pixels stay crisp */
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* No side coffee on phones; the side column is just a header there */
+@media (max-width: 800px) {
+  .side-coffee {
+    display: none;
+  }
+}
+
+/* The Welcome section's copy of the icons is only for phones */
+.social-mobile {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .static-social {
+    display: none;
+  }
+  .social-mobile {
+    display: block;
+  }
+}
+
+/* Image slideshow under the Welcome text */
+/* 3/4 of the column's width (height follows, since the shape is fixed) */
+.carousel {
+  width: 75%;
+  margin: 28px auto 0;
+}
+
+.carousel-frame {
+  position: relative;
+  aspect-ratio: 1225 / 681; /* the screenshots' shape, so nothing jumps */
+  overflow: hidden;
+  border: 1px solid var(--fg);
+}
+
+/* All images sit on top of each other; the active one fades in. Hidden ones
+   ignore the mouse, so a click always goes to the image you can see. */
+.carousel-slide {
+  position: absolute;
+  inset: 0;
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+
+.carousel-slide.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.carousel-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* "Visit site" bar slides up from the bottom on hover */
+.carousel-visit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 8px 14px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-family: "VT323", monospace;
+  font-size: 1.35rem;
+  opacity: 0;
+  transform: translateY(100%);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+.carousel-slide:hover .carousel-visit,
+.carousel-slide:focus-visible .carousel-visit {
+  opacity: 1;
+  transform: none;
+}
+
+.carousel-slide:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: -2px;
+}
+
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+/* Arrows: the site's corner brackets, thicker, turned to point left/right */
+.carousel-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.carousel-arrow span {
+  width: 11px;
+  height: 11px;
+  border-top: 3px solid currentColor;
+  border-left: 3px solid currentColor;
+}
+
+.carousel-arrow.prev span {
+  transform: translateX(2px) rotate(-45deg);
+}
+
+.carousel-arrow.next span {
+  transform: translateX(-2px) rotate(135deg);
+}
+
+.carousel-arrow:hover,
+.carousel-arrow:focus-visible {
+  transform: scale(1.2);
+}
+
+.carousel-arrow:focus-visible {
+  outline: 1px solid var(--fg);
+}
+
+/* The button is a comfortable click target; the dot inside is what shows */
+.carousel-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.carousel-dot span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--fg);
+  transition: background-color 0.4s ease;
+}
+
+.carousel-dot.active span,
+.carousel-dot:hover span,
+.carousel-dot:focus-visible span {
+  background: var(--fg);
+}
+
+.carousel-dot:focus-visible {
+  outline: 1px solid var(--fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel-slide,
+  .carousel-visit,
+  .carousel-arrow,
+  .carousel-dot span {
+    transition: none;
+  }
+  .carousel-arrow:hover,
+  .carousel-arrow:focus-visible {
+    transform: none;
+  }
+}
+
+/* Sleeping cat closes out the page, under Sources */
+.page-tail {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.tail-cat {
+  display: block;
+  width: 150px;
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
 }
 
 .static-art {
   display: block;
-  width: 240px; /* half the GIF's 480px, so the pixels stay crisp */
+  width: 160px; /* a third of the GIF's 480px, so the pixels stay crisp */
   max-width: 100%;
-  max-height: 100%;
   height: auto;
-  object-fit: contain;
   image-rendering: pixelated;
 }
 
@@ -506,13 +718,6 @@ a:hover {
 
 :root[data-theme="light"] .coffee-light {
   display: block;
-}
-
-/* No coffee on phones */
-@media (max-width: 800px) {
-  .static-art-wrap {
-    display: none;
-  }
 }
 
 
@@ -674,6 +879,7 @@ a:hover {
 /* Name and the phone-only Control Panel button share a row */
 .name-row {
   display: flex;
+  justify-content: center;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
@@ -754,6 +960,7 @@ a:hover {
 
   .static-frame h1 {
     margin: 0 0 8px;
+    text-align: center;
   }
 }
 

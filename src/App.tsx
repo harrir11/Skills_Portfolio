@@ -70,7 +70,33 @@ const projects: Project[] = [
     stack: [],
     
     //image: { src: portrait, alt: "Pixel art portrait of Rebecca" },
-    content: <SocialLinks />,
+    // On phones the side column is just a header, so the icons show here instead
+    content: (
+      <>
+        <Carousel
+          slides={[
+            {
+              src: "/carousel/voxxy-home.jpg",
+              alt: "Voxxy homepage: “Every show should at least break even” for organizers and “You create, we handle the rest” for artists",
+              href: "https://www.voxxypresents.com/",
+            },
+            {
+              src: "/carousel/voxxy-art-wall.jpg",
+              alt: "Voxxy Art Wall: a map of New York cafés hanging work by local artists, with pieces for sale",
+              href: "https://voxxyart.com/",
+            },
+            {
+              src: "/carousel/library-of-alexandria.jpg",
+              alt: "Library of Alexandria game: checking scrolls marked real or fake against an AI-written essay on Plato, Aristotle and Diogenes",
+              href: "https://libraryofalexandria-psi.vercel.app/",
+            },
+          ]}
+        />
+        <div className="social-mobile">
+          <SocialLinks />
+        </div>
+      </>
+    ),
   },
   {
     id: "skills",
@@ -165,7 +191,7 @@ const projects: Project[] = [
         heading: "Experience",
         sections: [
           {
-            title: "UX Product Owner \u00b7 Voxxy",
+            title: "Founding Product Engineer \u00b7 Voxxy",
             href: "https://www.voxxypresents.com",
             meta: "New York Metropolitan Area \u00b7 Jul 2026 \u2013 Present",
             points: [
@@ -245,7 +271,7 @@ const projects: Project[] = [
       }
     ],
   },
-  {
+  /*{
     id: "open-source",
     label: "Open Source",
     summary: [],
@@ -276,12 +302,12 @@ const projects: Project[] = [
         stack: [],
       },
     ],
-  },
+  }, */
   {
     id: "voxxy",
     label: "Voxxy",
     summary:
-      "Voxxy is an event management and networking app for the art world. I currently work as a Product Owner researching payment streams. Whether you\u2019re a professional artist, art producer or just an art appreciator: we\u2019ll take you!!",
+      "Voxxy is an event management and networking app for the art world. I currently work as a Product Engineer researching payment streams. Whether you\u2019re a professional artist, art producer or just an art appreciator: we\u2019ll take you!!",
     stack: [],
     links: [
       {
@@ -290,6 +316,7 @@ const projects: Project[] = [
         href: "https://www.voxxypresents.com/artists",
       },
     ],
+    
   },
   // {
     // id: "blog",
@@ -328,12 +355,154 @@ const projects: Project[] = [
         .
       </p>
       <p>
+        The pixel-art cat GIF is from{" "}
+        <a
+          href="https://giphy.com/gifs/hoppip-cat-hoppip-pixel-7Cr71vflxfGFO"
+          target="_blank"
+          rel="noreferrer"
+        >
+          GIPHY
+        </a>
+        .
+      </p>
+      <p>
         Music: &ldquo;Pretty Please&rdquo; by Rebecca Mardal and Mizlo.
       </p>
+      {/* A sleeping cat closes out the page */}
+      <div className="page-tail">
+        {/* Cream outline for dark mode, original black outline for light mode */}
+        <img
+          className="tail-cat coffee-dark"
+          src="/cat-cream.gif"
+          alt="Pixel-art gray cat sleeping"
+          width={443}
+          height={275}
+        />
+        <img
+          className="tail-cat coffee-light"
+          src="/cat.gif"
+          alt="Pixel-art gray cat sleeping"
+          width={443}
+          height={275}
+        />
+      </div>
       </>
     ),
   },
 ];
+
+// Slideshow: shows one image at a time and moves to the next every 5 seconds.
+// The arrows and dots switch images by hand. Each image links to its live
+// site. It pauses while the mouse or keyboard focus is on it, so nobody has
+// an image change under them mid-look.
+function Carousel({
+  slides,
+  interval = 5000,
+}: {
+  slides: { src: string; alt: string; href: string }[];
+  interval?: number;
+}) {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const count = slides.length;
+  const prev = () => setIndex((i) => (i - 1 + count) % count);
+  const next = () => setIndex((i) => (i + 1) % count);
+
+  // Restarts whenever the image changes, so a manual switch gets a full 5 seconds
+  useEffect(() => {
+    if (paused || slides.length < 2) return;
+    const timer = setTimeout(
+      () => setIndex((i) => (i + 1) % slides.length),
+      interval,
+    );
+    return () => clearTimeout(timer);
+  }, [index, paused, interval, slides.length]);
+
+  return (
+    <div
+      className="carousel"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Voxxy screenshots"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div className="carousel-frame">
+        {slides.map((s, i) => (
+          <a
+            key={s.src}
+            className={i === index ? "carousel-slide active" : "carousel-slide"}
+            href={s.href}
+            target="_blank"
+            rel="noreferrer"
+            aria-hidden={i !== index}
+            tabIndex={i === index ? 0 : -1}
+          >
+            <img src={s.src} alt={s.alt} loading={i === 0 ? "eager" : "lazy"} />
+            <span className="carousel-visit">
+              Visit {new URL(s.href).hostname.replace(/^www\./, "")} ↗
+            </span>
+          </a>
+        ))}
+      </div>
+      <div className="carousel-dots">
+        <button
+          type="button"
+          className="carousel-arrow prev"
+          aria-label="Previous image"
+          onClick={prev}
+        >
+          <span />
+        </button>
+        {slides.map((s, i) => (
+          <button
+            key={s.src}
+            type="button"
+            className={i === index ? "carousel-dot active" : "carousel-dot"}
+            aria-label={`Show image ${i + 1} of ${slides.length}`}
+            aria-current={i === index ? "true" : undefined}
+            onClick={() => setIndex(i)}
+          >
+            <span />
+          </button>
+        ))}
+        <button
+          type="button"
+          className="carousel-arrow next"
+          aria-label="Next image"
+          onClick={next}
+        >
+          <span />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// Pixel-art coffee cup in the side column, between the icons and the Control Panel
+function CoffeeCup() {
+  return (
+    <div className="side-coffee">
+      {/* Cream-tinted original for dark mode, muted version for light mode */}
+      <img
+        className="static-art coffee-dark"
+        src="/coffee-cream.gif"
+        alt="Pixel-art cup of coffee"
+        width={480}
+        height={480}
+      />
+      <img
+        className="static-art coffee-light"
+        src="/coffee-muted.gif"
+        alt="Pixel-art cup of coffee"
+        width={480}
+        height={480}
+      />
+    </div>
+  );
+}
 
 function SocialLinks() {
   return (
@@ -347,7 +516,7 @@ function SocialLinks() {
       </li>
       <li>
         <a
-          href="https://www.linkedin.com/in/rebecca-harris-846b711a7/"
+          href="https://www.linkedin.com/in/r-m-harris-846b711a7/"
           target="_blank"
           rel="noreferrer"
           aria-label="LinkedIn"
@@ -369,6 +538,20 @@ function SocialLinks() {
           <svg viewBox="0 0 16 16" width="26" height="26" fill="currentColor" aria-hidden="true">
             <path d="M0.5 2L6.4 1.8L9.6 9.3L6 14.5ZM7.6 1.7L15.5 1.5L10.2 7.7Z" />
           </svg>
+        </a>
+      </li>
+      <li>
+        <a
+          href="https://voxxyart.com/"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Voxxy"
+          title="Voxxy"
+        >
+<svg viewBox="0 0 16 16" width="26" height="26" fill="currentColor" aria-hidden="true">
+  <path fillRule="evenodd" d="M2.5 1H13.5V15H2.5ZM4 2.5V13.5H12V2.5Z" />
+  <path d="M5 5.6L7.36 5.52L8.64 8.52L7.2 10.6ZM7.84 5.48L11 5.4L8.88 7.88Z" />
+</svg>
         </a>
       </li>
       <li>
@@ -603,7 +786,7 @@ function ProjectContent({ project }: { project: Project }) {
 
 const ROLES = [
   "Fullstack Engineer",
-  "Product Owner",
+  "Product Engineer",
   "Code Monkey",
   "AI Ethicist",
   "Artist",
@@ -1024,22 +1207,9 @@ export default function App() {
             )}
           </div>
           <Typewriter words={ROLES} />
-          <div className="static-art-wrap">
-            {/* Cream-tinted original for dark mode, muted version for light mode */}
-            <img
-              className="static-art coffee-dark"
-              src="/coffee-cream.gif"
-              alt="Pixel-art cup of coffee"
-              width={480}
-              height={480}
-            />
-            <img
-              className="static-art coffee-light"
-              src="/coffee-muted.gif"
-              alt="Pixel-art cup of coffee"
-              width={480}
-              height={480}
-            />
+          <CoffeeCup />
+          <div className="static-social">
+            <SocialLinks />
           </div>
           <Controls mobile={mobile} open={panelOpen} onClose={closePanel} />
         </div>
