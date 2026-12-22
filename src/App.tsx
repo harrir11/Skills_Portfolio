@@ -263,8 +263,8 @@ const projects: Project[] = [
       {
         title: "Library of Alexandria",
         titleLinks: [
-          { text: "Github", href: "https://github.com/harrir11/Library_of_Alexandria" },
           { text: "Play", href: "https://library-of-alexandria-swart.vercel.app/" },
+          { text: "Github", href: "https://github.com/harrir11/Library_of_Alexandria" },
         ],
         summary: "LLM interactive game based on Gemini Notebook. You're starting your first day as an intern at the Library of Alexandra. Unfortunately, it's currently burning. Your boss won't let you leave until you fact check some scrolls for him. You must collect the right sources for your LLM to generate a thoughtful, balanced take. Your boss will generate his essay it with his LLM (he's too tired to write). Collect enough sources, escape with your life!",
         stack: ["LLM", "RAG"],
@@ -306,8 +306,13 @@ const projects: Project[] = [
   {
     id: "voxxy",
     label: "Voxxy",
-    summary:
-      "Voxxy is an event management and networking app for the art world. I currently work as a Product Engineer researching payment streams. Whether you\u2019re a professional artist, art producer or just an art appreciator: we\u2019ll take you!!",
+    summary: [
+      <>
+        Voxxy is an event management and networking app for the art world. <strong>I currently work as a{" "}
+        Product Engineer researching payment streams and AI user protection</strong>.
+      </>,
+      "Whether you\u2019re a professional artist, art producer or just an art appreciator: we\u2019ll take you!!",
+    ],
     stack: [],
     links: [
       {
@@ -364,6 +369,9 @@ const projects: Project[] = [
           GIPHY
         </a>
         .
+      </p>
+      <p>
+        The framed V icon for Voxxy Art Wall is based on a frame drawing by Elijah Browne.
       </p>
       <p>
         Music: &ldquo;Pretty Please&rdquo; by Rebecca Mardal and Mizlo.
@@ -535,7 +543,8 @@ function SocialLinks() {
           aria-label="Voxxy"
           title="Voxxy"
         >
-          <svg viewBox="0 0 16 16" width="26" height="26" fill="currentColor" aria-hidden="true">
+          {/* viewBox is cropped to the V itself, so it fills the full 26px height like the other icons */}
+          <svg viewBox="0.5 1.5 15 13" width="30" height="26" fill="currentColor" aria-hidden="true">
             <path d="M0.5 2L6.4 1.8L9.6 9.3L6 14.5ZM7.6 1.7L15.5 1.5L10.2 7.7Z" />
           </svg>
         </a>
@@ -549,8 +558,28 @@ function SocialLinks() {
           title="Voxxy"
         >
 <svg viewBox="0 0 16 16" width="26" height="26" fill="currentColor" aria-hidden="true">
-  <path fillRule="evenodd" d="M2.5 1H13.5V15H2.5ZM4 2.5V13.5H12V2.5Z" />
-  <path d="M5 5.6L7.36 5.52L8.64 8.52L7.2 10.6ZM7.84 5.48L11 5.4L8.88 7.88Z" />
+  {/* Thick outlined frame with square corner knobs (frame design by Elijah Browne),
+      a solid panel inside, and the V cut out of the panel */}
+  <defs>
+    <mask id="artwall-frame" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">
+      <g stroke="#fff" strokeWidth="2" strokeLinejoin="round">
+        <path fillRule="evenodd" d="M2.2 1.5H13.8V14.5H2.2ZM4.2 3.5V12.5H11.8V3.5Z" />
+        <rect x="1.7" y="1" width="2.5" height="2.5" /><rect x="11.8" y="1" width="2.5" height="2.5" />
+        <rect x="1.7" y="12.5" width="2.5" height="2.5" /><rect x="11.8" y="12.5" width="2.5" height="2.5" />
+      </g>
+      <g fill="#000">
+        <path fillRule="evenodd" d="M2.2 1.5H13.8V14.5H2.2ZM4.2 3.5V12.5H11.8V3.5Z" />
+        <rect x="1.7" y="1" width="2.5" height="2.5" /><rect x="11.8" y="1" width="2.5" height="2.5" />
+        <rect x="1.7" y="12.5" width="2.5" height="2.5" /><rect x="11.8" y="12.5" width="2.5" height="2.5" />
+      </g>
+    </mask>
+    <mask id="artwall-v" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">
+      <rect width="16" height="16" fill="#fff" />
+      <path fill="#000" transform="translate(8 8) scale(0.8) translate(-8 -8)" d="M5 5.6L7.36 5.52L8.64 8.52L7.2 10.6ZM7.84 5.48L11 5.4L8.88 7.88Z" />
+    </mask>
+  </defs>
+  <rect width="16" height="16" mask="url(#artwall-frame)" />
+  <rect x="4.6" y="3.9" width="6.8" height="8.2" fill="currentColor" mask="url(#artwall-v)" />
 </svg>
         </a>
       </li>
@@ -677,7 +706,8 @@ const COLLAPSIBLE_GROUPS = ["Toolkit", "Experience", "Education"];
 
 function GroupBlock({ group }: { group: Group }) {
   const collapsible = COLLAPSIBLE_GROUPS.includes(group.heading);
-  const [open, setOpen] = useState(false);
+  // Toolkit (the skills list) starts open; the other groups start collapsed
+  const [open, setOpen] = useState(group.heading === "Toolkit");
   const showSections = !collapsible || open;
   return (
     <div className="group">

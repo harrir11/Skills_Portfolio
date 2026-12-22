@@ -15,7 +15,7 @@ body {
 :root {
   /* Dark mode (default) */
   --bg: #000;
-  --fg: #f3ecdc; /* off-white cream */
+  --fg: #e2d5b7; /* darker cream */
   --accent: #5d9c6e;
   --hover-bg: #1a1a1a;
   --top-gap: 120px;
@@ -378,6 +378,16 @@ h1 {
   border: 1px solid var(--fg);
   padding: 2px 10px;
   font-size: 0.9em;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+/* Hovered skill flips colors: dark green box with light green text in light mode,
+   cream box with black text in dark mode */
+.stack li:hover {
+  background-color: var(--fg);
+  color: var(--bg);
 }
 
 a {
