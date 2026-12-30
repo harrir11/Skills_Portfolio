@@ -488,9 +488,11 @@ a:hover {
   }
 }
 
-/* Social icons sit just above the Control Panel, centered in the column */
+/* Social icons sit just above the Control Panel, centered in the column.
+   The auto margin pushes both down to the bottom of the frame. */
 .static-social {
   flex: none;
+  margin-top: auto;
   padding-top: 8px;
 }
 
@@ -516,8 +518,9 @@ a:hover {
   object-fit: contain;
 }
 
-/* No side coffee on phones; the side column is just a header there */
-@media (max-width: 800px) {
+/* No side coffee on phones (the side column is just a header there)
+   or in short windows, where there isn't room for it */
+@media (max-width: 800px), (max-height: 799px) {
   .side-coffee {
     display: none;
   }

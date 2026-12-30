@@ -268,6 +268,15 @@ const projects: Project[] = [
         ],
         summary: "LLM interactive game based on Gemini Notebook. You're starting your first day as an intern at the Library of Alexandra. Unfortunately, it's currently burning. Your boss won't let you leave until you fact check some scrolls for him. You must collect the right sources for your LLM to generate a thoughtful, balanced take. Your boss will generate his essay it with his LLM (he's too tired to write). Collect enough sources, escape with your life!",
         stack: ["LLM", "RAG"],
+      }, 
+      {
+        title: "Art Safe",
+        titleLinks: [
+          { text: "View Page", href: "https://art-safe-list.vercel.app/tools/shieldfont" },
+          { text: "Github", href: "https://github.com/harrir11/art-safe" },
+        ],
+        summary: "Compilation of resources to protect images, text, audio, and personal data from AI scraping and data theft.",
+        stack: ["LLM", "Style Protection", "Anti-scraping", "Data sovereignty"],
       }
     ],
   },
