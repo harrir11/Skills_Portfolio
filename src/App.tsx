@@ -277,7 +277,16 @@ const projects: Project[] = [
         ],
         summary: "Compilation of resources to protect images, text, audio, and personal data from AI scraping and data theft.",
         stack: ["LLM", "Style Protection", "Anti-scraping", "Data sovereignty"],
-      }
+      },
+      {
+        title: "How Data Centers Work",
+        titleLinks: [
+          { text: "View", href: "https://howdatacenterswork.vercel.app/" },
+          { text: "Github", href: "https://github.com/harrir11/How_Data_Centers_Work" },
+        ],
+        summary: "An interactive explainer on what powers data centers in the US, UK and Australia, and how to make them greener.",
+        stack: [],
+      },
     ],
   },
   /*{
