@@ -285,7 +285,7 @@ const projects: Project[] = [
           { text: "Github", href: "https://github.com/harrir11/How_Data_Centers_Work" },
         ],
         summary: "An interactive explainer on what powers data centers in the US, UK and Australia, and how to make them greener.",
-        stack: [],
+        stack: ["Django", "React", "Data Visualisation"],
       },
     ],
   },
