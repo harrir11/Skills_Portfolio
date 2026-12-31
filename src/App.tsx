@@ -396,7 +396,7 @@ const projects: Project[] = [
       </p>
       <p>
         Viewers may notice I sometimes use American spelling and I sometimes use
-        British/Australian spelling. That's because I'm Australian American. G'day. 🇦🇺 🇺🇸
+        British/Australian spelling. That's because I'm Australian American. G'day.
       </p>
       {/* A sleeping cat closes out the page */}
       <div className="page-tail">
