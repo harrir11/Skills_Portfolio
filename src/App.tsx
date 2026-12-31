@@ -394,6 +394,10 @@ const projects: Project[] = [
       <p>
         Music: &ldquo;Pretty Please&rdquo; by Rebecca Mardal and Mizlo.
       </p>
+      <p>
+        Viewers may notice I sometimes use American spelling and I sometimes use
+        British/Australian spelling. That's because I'm Australian American. G'day. 🇦🇺 🇺🇸
+      </p>
       {/* A sleeping cat closes out the page */}
       <div className="page-tail">
         {/* Cream outline for dark mode, original black outline for light mode */}
